@@ -8,6 +8,8 @@
 - [How to run](#how-to-run)
   - [Server](#server)
   - [Client](#client)
+  - [Client commands](#client-commands)
+- [New Feature: VoiceChat](#new-feature-voicechat)
 - [Developers](#developers)
   - [Build](#build)
 - [Server TLS setup](#server-tls-setup)
@@ -19,16 +21,14 @@ This project was created to provide a simple way to communicate with friends wit
 
 ## Features
 
-- Thread-per-client server model
-- Supports multiple concurrent client connections
-- Server broadcasts messages to connected clients
 - Interactive server setup for the keystore and listening port
 - Interactive client setup for the truststore, server address, port, and username
-- TLS 1.3 encryption protects messages in transit between each client and the server
-- Server certificate and hostname verification using a client PKCS12 store
-- Mutual TLS authentication: both server and client present certificates trusted by the other side
+- Encrypted text messages between each client and the server using TLS 1.3
+- Server and client certificates for mutual TLS authentication: each side verifies the other's certificate
+- Server hostname verification to confirm the certificate matches the server address
+- Voice chat through a UDP relay
 
-The server decrypts chat messages to broadcast them; messages are not end-to-end encrypted. TLS protects the TCP connection; the UDP voice relay does not currently encrypt audio.
+***Voice chat audio is not encrypted. The server can read text messages because it decrypts them before broadcasting them; text messages are not end-to-end encrypted.***
 
 ## Installation
 
@@ -85,8 +85,28 @@ The client loads its TLS settings from the truststore prompts. The server addres
 port, and username are entered interactively. No TLS system properties or connection arguments are needed in the launch command.
 If the truststore cannot be loaded, the client asks for its path and password again.
 
-Once connected, type a message and press Enter to send it. Type `/quit` and press
-Enter to disconnect from the server and exit the client.
+Once connected, type a message and press Enter to send it.
+
+### Client commands
+
+Type these commands in the client and press Enter:
+
+| Command | Description |
+| --- | --- |
+| `/quit` | Disconnect from the server, close any active voice session, and exit the client. |
+| `/joinvoice <port>` | Join voice chat using an available local UDP port between `1` and `65535`, for example `/joinvoice 9001`. |
+
+## New Feature: VoiceChat
+
+VoiceChat lets connected clients talk through the server's UDP voice relay.
+
+1. Start the client and connect to the server using the steps above.
+2. Make sure a microphone and speakers or headphones are available.
+3. Type `/joinvoice 9001` and press Enter. Replace `9001` with an available local UDP port on your computer. The server supplies its voice port automatically.
+4. Have the other participants join with `/joinvoice <port>` in their clients. Once the voice session starts, microphone audio is sent to the other participants and their audio plays through your speakers or headphones.
+5. Type `/quit` to leave voice chat and disconnect from the server.
+
+**VoiceChat audio is not encrypted.** It is sent over UDP and is not protected by the TLS encryption used for text chat.
 
 ## Developers
 
