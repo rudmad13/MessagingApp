@@ -5,6 +5,7 @@ import java.net.ProtocolException;
 import java.security.GeneralSecurityException;
 import java.util.Scanner;
 
+import rudMad.Config.TlsConfig;
 import rudMad.Protocol.Admission;
 
 
@@ -24,7 +25,7 @@ public class ClientStartup {
                 TlsConfig.configureTrustStore(path, password);
                 TlsConfig.configureKeyStore(path, password);
                 break;
-            } catch (GeneralSecurityException e){
+            }catch (GeneralSecurityException e){
                 System.err.println(e.getMessage());
             }catch (IOException i){
                 System.err.println(i.getMessage());
