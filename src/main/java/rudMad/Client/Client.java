@@ -166,7 +166,7 @@ public class Client {
 
             if (message.startsWith("/")){
                 commandHandler.handle(message);
-                if(message == "/quit"){
+                if(message.equals("/quit")){
                     return;
                 }
             }else{
