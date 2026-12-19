@@ -14,10 +14,6 @@ import rudMad.Client.Threads.ServerListener;
 import rudMad.Client.Threads.WriterThread;
 import rudMad.Client.UDP.UdpConnection;
 
-
-
-
-
 public class Client {
 
     private TlsConnection connection;
@@ -80,6 +76,10 @@ public class Client {
         }
     }
 
+    /**
+     * Sends message  to server
+     * @param String message - Representing the message being sent to the server
+     */
     public synchronized void sendMessage(String message) throws IOException{
         BufferedWriter out = connection.getOut();
 
@@ -89,6 +89,11 @@ public class Client {
 
     }
     
+    /**
+     * Open UDP port locally on client machine
+     * @param localPort - Port wanting to be opened
+     * @return boolean - Successful port opening
+     */
     public synchronized boolean openUDPPort(int localPort) {
         if (udpConnection != null) {
             System.err.println("A UDP connection is already open.");
