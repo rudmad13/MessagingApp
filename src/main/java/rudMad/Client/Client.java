@@ -11,6 +11,7 @@ import rudMad.Client.Audio.VoiceSessionFactory;
 import rudMad.Client.Commands.CommandHandler;
 import rudMad.Client.ServerResponses.ServerResponseHandler;
 import rudMad.Client.Threads.ServerListener;
+import rudMad.Client.Threads.WriterThread;
 import rudMad.Client.UDP.UdpConnection;
 
 
@@ -22,7 +23,9 @@ public class Client {
     private TlsConnection connection;
     private String username;
     private UdpConnection udpConnection;
+
     private VoiceSession voiceSession;
+    private MessageSession messageSession;
 
     private final Scanner input;
 
@@ -141,6 +144,25 @@ public class Client {
 
     }
 
+
+    /**
+     *  Create a MessageSession and start threads
+     * 
+     */
+    public synchronized void startMessageSession(){
+
+        ServerListener listener = new ServerListener(connection.getIn(), responseHandler);
+        WriterThread writer = new WriterThread(connection, input, commandHandler);
+
+        messageSession = new MessageSession(listener, writer);
+        messageSession.start();
+    }
+
+
+    public synchronized void stopMessageSession(){
+        messageSession.stop();
+    }
+
     public synchronized void closeVoiceSession(){
 
         if (voiceSession == null) return;
@@ -151,34 +173,11 @@ public class Client {
     }
     
     /**
-     * This method starts the client by creating and starting two threads:
-     * 1. ServerListener thread: Listens for messages from the server and prints them
-     * 2. WriterThread: Reads user input from the console and sends it to the server
+     * Start the Message session
      */
     public void start() {
 
-        ServerListener listener = new ServerListener(connection.getIn(), responseHandler);
-        Thread listenerThread = new Thread(listener);
-        listenerThread.start();
-
-        while(listenerThread.isAlive() && input.hasNextLine()){
-            String message = input.nextLine();
-
-            if (message.startsWith("/")){
-                commandHandler.handle(message);
-                if(message.equals("/quit")){
-                    return;
-                }
-            }else{
-                try{
-                    sendMessage(message);
-
-                } catch (IOException e){
-                    System.err.println("Error: " + e.getMessage());
-                }
-            }
-
-        }
+        startMessageSession();
     }
 
 }

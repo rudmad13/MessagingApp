@@ -13,6 +13,11 @@ public class ServerListener implements Runnable {
         this.responseHandler = responseHandler;
     }
 
+    /**
+     * The thread will recieve data from the server
+     * If it is a commmand response then it will delegate to the responese handler
+     * If it is a message send by other users on the server it will print to the console
+     */
     @Override
     public void run() {
         try {

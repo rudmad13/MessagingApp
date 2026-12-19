@@ -9,9 +9,10 @@ public class QuitCommand implements Command{
     @Override
     public void execute(Client client, String[] args) {
 
-        client.closeTlsConnection();
+        client.stopMessageSession();
         client.closeVoiceSession();
         client.closeUdpConnection();
+        client.closeTlsConnection();
     }
 
 }
