@@ -37,7 +37,7 @@ public class ClientStartup {
         while (connection == null && username == null){
             System.out.println("Enter ip address for server: ");
             String ip = kb.nextLine();
-            System.out.println("Enter the port the user is entering: ");
+            System.out.println("Enter the port the server is entering: ");
             int port = Integer.parseInt(kb.nextLine());
             System.out.println("Enter a username: ");
             String temp = kb.nextLine();
